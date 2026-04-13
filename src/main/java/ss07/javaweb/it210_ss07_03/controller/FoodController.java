@@ -3,11 +3,9 @@ package ss07.javaweb.it210_ss07_03.controller;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import ss07.javaweb.it210_ss07_03.model.Food;
 import ss07.javaweb.it210_ss07_03.service.FoodService;
 
@@ -25,20 +23,40 @@ public class FoodController {
     }
 
     @PostMapping("/add")
-    public String addFood(@RequestParam("name") String name,
-                          @RequestParam("category") String category,
-                          @RequestParam("price") double price,
-                          @RequestParam("img") MultipartFile file,
-                          Model model){
-        String result = foodService.addFood(name, price, category, file);
-        if(!result.equals("Hoan thanh")){
-            model.addAttribute("error", result);
-            model.addAttribute("food", new Food());
-            return "add-food";
+    public String addFood(
+            @RequestParam String name,
+            @RequestParam double price,
+            @RequestParam String category,
+            @RequestParam MultipartFile image,
+            RedirectAttributes redirectAttributes
+    ) {
+
+        String result = foodService.addFood(name, price, category, image);
+
+        if (!result.equals("OK")) {
+            redirectAttributes.addFlashAttribute("error", result);
+            return "redirect:/food/add";
         }
 
-        model.addAttribute("success", "Thêm món thành công");
-        model.addAttribute("food", new Food());
-        return "add-food";
+        redirectAttributes.addFlashAttribute("success", "Thêm thành công!");
+        redirectAttributes.addFlashAttribute("name", name);
+        redirectAttributes.addFlashAttribute("price", price);
+        redirectAttributes.addFlashAttribute("category", category);
+
+        return "redirect:/food/detail";
+    }
+    @GetMapping("/detail")
+    public String showDetail(Model model,
+                             @ModelAttribute("name") String name,
+                             @ModelAttribute("price") Double price,
+                             @ModelAttribute("category") String category,
+                             @ModelAttribute("success") String success) {
+
+        model.addAttribute("name", name);
+        model.addAttribute("price", price);
+        model.addAttribute("category", category);
+        model.addAttribute("success", success);
+
+        return "food-detail";
     }
 }
